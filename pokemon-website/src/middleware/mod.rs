@@ -25,11 +25,11 @@ pub async fn user_middleware(
             .where_col(|c| c.expiry.gt(Utc::now()))
             .limit(1);
         let session = session_query.run(&state.database).await;
-        if let Ok(mut session) = session {
-            if let Some(mut session) = session.pop() {
-                session.expiry = Utc::now().checked_add_days(Days::new(1)).unwrap();
-                let _ = session.save(&state.database).await;
-            }
+        if let Ok(mut session) = session
+            && let Some(mut session) = session.pop()
+        {
+            session.expiry = Utc::now().checked_add_days(Days::new(1)).unwrap();
+            let _ = session.save(&state.database).await;
         }
 
         let user_query = Session::where_col(|c| c.session_id.equal(session_id.value()))
@@ -37,15 +37,14 @@ pub async fn user_middleware(
             .map_query(|p| p.user)
             .limit(1);
         let user = user_query.run(&state.database).await;
-        if let Ok(mut user) = user {
-            if let Some(user) = user.pop() {
-                matched_user = Some(Arc::new(user));
-            }
+        if let Ok(mut user) = user
+            && let Some(user) = user.pop()
+        {
+            matched_user = Some(Arc::new(user));
         }
     }
 
     request.extensions_mut().insert(matched_user);
 
-    let response = next.run(request).await;
-    response
+    next.run(request).await
 }

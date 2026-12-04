@@ -10,7 +10,7 @@ use crate::{
     templates::{index, login, register},
 };
 use axum::{
-    Extension, Router,
+    Router,
     routing::{get, post},
 };
 use welds::connections::any::AnyClient;

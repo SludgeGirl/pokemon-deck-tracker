@@ -30,7 +30,8 @@ struct PokemonCard {
     rarity: Option<String>,
     released: PokemonRelease,
     picture: Option<PokemonPictureOuter>,
-    cardType: Option<String>,
+    #[serde(rename = "cardType")]
+    card_type: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -68,7 +69,7 @@ async fn main() {
         if let Some(picture) = card.picture {
             card_obj.picture = Some(picture.front.image);
         }
-        if let Some(card_type) = card.cardType {
+        if let Some(card_type) = card.card_type {
             card_obj.card_type = card_type;
         }
         println!("saving: {:?}", card_obj);

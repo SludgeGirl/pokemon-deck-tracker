@@ -58,19 +58,18 @@ pub(crate) async fn login(
 ) -> Result<(CookieJar, Redirect), StatusCode> {
     let user_query = User::where_col(|p| p.email.equal(form.email.clone()));
     let user = user_query.run(&state.database).await;
-    if let Ok(user) = user {
-        if let Some(user) = user.first() {
-            if User::check_password(user.password.clone(), &form.password).is_ok() {
-                let mut session = Session::create(user.id, "".to_string());
-                let _ = session.save(&state.database).await;
-                let cookie = Cookie::build(("id", session.session_id.clone()))
-                    .path("/")
-                    .same_site(axum_extra::extract::cookie::SameSite::Strict)
-                    .build();
-                let jar = jar.add(cookie);
-                return Ok((jar, Redirect::to("/decks")));
-            }
-        }
+    if let Ok(user) = user
+        && let Some(user) = user.first()
+        && User::check_password(user.password.clone(), &form.password).is_ok()
+    {
+        let mut session = Session::create(user.id, "".to_string());
+        let _ = session.save(&state.database).await;
+        let cookie = Cookie::build(("id", session.session_id.clone()))
+            .path("/")
+            .same_site(axum_extra::extract::cookie::SameSite::Strict)
+            .build();
+        let jar = jar.add(cookie);
+        return Ok((jar, Redirect::to("/decks")));
     }
 
     Err(StatusCode::UNAUTHORIZED)
