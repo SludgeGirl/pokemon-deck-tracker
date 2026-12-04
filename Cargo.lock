@@ -1390,6 +1390,7 @@ dependencies = [
  "askama",
  "axum",
  "axum-extra",
+ "database-structs",
  "sqlx",
  "tokio",
  "tower",

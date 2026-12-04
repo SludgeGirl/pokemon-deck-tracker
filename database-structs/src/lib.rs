@@ -5,7 +5,7 @@ use chrono::{DateTime, Days, Utc};
 use rand::{RngExt, distr::Alphanumeric, rngs::StdRng};
 use welds::WeldsModel;
 
-#[derive(Debug, WeldsModel)]
+#[derive(Debug, WeldsModel, Clone)]
 #[welds(table = "official_cards")]
 pub struct OfficialCard {
     #[welds(primary_key)]
@@ -19,9 +19,11 @@ pub struct OfficialCard {
     pub card_type: String,
 }
 
-#[derive(WeldsModel)]
+#[derive(WeldsModel, Clone)]
 #[welds(table = "users")]
+#[welds(HasMany(sessions, Session, "sessions"))]
 pub struct User {
+    #[welds(primary_key)]
     pub id: i32,
     pub email: String,
     pub password: PasswordHash,
@@ -62,9 +64,11 @@ impl User {
     }
 }
 
-#[derive(Debug, WeldsModel)]
+#[derive(Debug, WeldsModel, Clone)]
 #[welds(table = "sessions")]
+#[welds(BelongsTo(user, User, "id"))]
 pub struct Session {
+    #[welds(primary_key)]
     pub id: i32,
     pub session_id: String,
     pub expiry: DateTime<Utc>,

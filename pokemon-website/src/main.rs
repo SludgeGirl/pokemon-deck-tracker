@@ -1,14 +1,16 @@
+mod middleware;
 mod migrations;
 mod templates;
 
 use std::sync::Arc;
 
-use axum::{Router, routing::get};
+use crate::{middleware::user_middleware, migrations::run_migrations, templates::index};
+use axum::{Extension, Router, routing::get};
+use database_structs::User;
 use tower::ServiceBuilder;
 use welds::connections::any::AnyClient;
 
-use crate::{migrations::run_migrations, templates::index};
-
+#[derive(Clone)]
 struct AppState {
     database: AnyClient,
 }
@@ -24,8 +26,16 @@ async fn main() {
         .expect("Failed to run migrations");
 
     let state = Arc::new(AppState { database });
+
     // build our application with a single route
-    let app = Router::new().route("/", get(index)).with_state(state);
+    let app = Router::new()
+        .route("/", get(index))
+        // .layer(Extension(request_state))
+        .route_layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            user_middleware,
+        ))
+        .with_state(state);
 
     // run our app with hyper, listening globally on port 3000
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
