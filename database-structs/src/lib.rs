@@ -19,7 +19,7 @@ pub struct OfficialCard {
     pub card_type: String,
 }
 
-#[derive(WeldsModel, Clone)]
+#[derive(WeldsModel, Debug, Clone)]
 #[welds(table = "users")]
 #[welds(HasMany(sessions, Session, "sessions"))]
 pub struct User {

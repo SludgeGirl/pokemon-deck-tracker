@@ -7,6 +7,7 @@ edition = "2024"
 askama = "0.16.1"
 axum = { version = "0.8.9", features = ["macros"] }
 axum-extra = { version = "0.12.6", features = ["cookie", "form", "middleware"] }
+chrono = "0.4.45"
 database-structs = { path = "../database-structs" }
 serde = { version = "1.0.229", features = ["derive"] }
 sqlx.workspace = true
