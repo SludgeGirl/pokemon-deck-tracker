@@ -4,10 +4,15 @@ mod templates;
 
 use std::sync::Arc;
 
-use crate::{middleware::user_middleware, migrations::run_migrations, templates::index};
-use axum::{Extension, Router, routing::get};
-use database_structs::User;
-use tower::ServiceBuilder;
+use crate::{
+    middleware::user_middleware,
+    migrations::run_migrations,
+    templates::{index, login, register},
+};
+use axum::{
+    Extension, Router,
+    routing::{get, post},
+};
 use welds::connections::any::AnyClient;
 
 #[derive(Clone)]
@@ -30,7 +35,8 @@ async fn main() {
     // build our application with a single route
     let app = Router::new()
         .route("/", get(index))
-        // .layer(Extension(request_state))
+        .route("/login", post(login))
+        .route("/register", post(register))
         .route_layer(axum::middleware::from_fn_with_state(
             state.clone(),
             user_middleware,

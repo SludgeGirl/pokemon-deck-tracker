@@ -1391,6 +1391,7 @@ dependencies = [
  "axum",
  "axum-extra",
  "database-structs",
+ "serde",
  "sqlx",
  "tokio",
  "tower",

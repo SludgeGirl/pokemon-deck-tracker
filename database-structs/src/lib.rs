@@ -1,9 +1,9 @@
 use std::str::FromStr;
 
-use argon2::{Argon2, Params, PasswordHasher};
+use argon2::{Argon2, Params, PasswordHasher, PasswordVerifier, password_hash};
 use chrono::{DateTime, Days, Utc};
 use rand::{RngExt, distr::Alphanumeric, rngs::StdRng};
-use welds::WeldsModel;
+use welds::{WeldsModel, state::DbState};
 
 #[derive(Debug, WeldsModel, Clone)]
 #[welds(table = "official_cards")]
@@ -47,20 +47,39 @@ impl FromStr for Salt {
 pub struct PasswordHash(String);
 
 impl User {
-    pub fn hash_password(password: &str) -> (PasswordHash, Salt) {
+    pub fn check_password(
+        hash: PasswordHash,
+        password: &str,
+        salt: Salt,
+    ) -> password_hash::Result<()> {
         let argon2 = Argon2::new(
             argon2::Algorithm::Argon2id,
             argon2::Version::V0x13,
             Params::default(),
         );
+
+        argon2.verify_password([&salt.0, password].concat().as_bytes(), hash.0.as_str())
+    }
+
+    pub fn create_password(password: &str) -> (PasswordHash, Salt) {
+        let argon2 = Argon2::new(
+            argon2::Algorithm::Argon2id,
+            argon2::Version::V0x13,
+            Params::default(),
+        );
+        let actual_salt: Salt;
         let mut rng: StdRng = rand::make_rng();
         let salt_string: String = (0..16).map(|_| rng.sample(Alphanumeric) as char).collect();
-        let salt = Salt(salt_string);
+        actual_salt = Salt(salt_string);
+        println!(
+            "hashed_password: Salt: {} Password: {}",
+            &actual_salt.0, password
+        );
         let hash = argon2
-            .hash_password([&salt.0, password].concat().as_bytes())
+            .hash_password([&actual_salt.0, password].concat().as_bytes())
             .unwrap()
             .to_string();
-        (PasswordHash(hash), salt)
+        (PasswordHash(hash), actual_salt)
     }
 }
 
@@ -77,16 +96,16 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn create(user_id: i32, ip: String) -> Self {
+    pub fn create(user_id: i32, ip: String) -> DbState<Self> {
         let mut rng: StdRng = rand::make_rng();
         let session_id: String = (0..64).map(|_| rng.sample(Alphanumeric) as char).collect();
 
-        Session {
-            id: 0,
-            session_id: session_id,
-            expiry: Utc::now().checked_add_days(Days::new(1)).unwrap(),
-            user_id: user_id,
-            ip: ip,
-        }
+        let mut session = Self::new();
+        session.session_id = session_id;
+        session.expiry = Utc::now().checked_add_days(Days::new(1)).unwrap();
+        session.user_id = user_id;
+        session.ip = ip;
+
+        session
     }
 }
