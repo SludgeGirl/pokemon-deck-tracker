@@ -71,10 +71,6 @@ impl User {
         let mut rng: StdRng = rand::make_rng();
         let salt_string: String = (0..16).map(|_| rng.sample(Alphanumeric) as char).collect();
         actual_salt = Salt(salt_string);
-        println!(
-            "hashed_password: Salt: {} Password: {}",
-            &actual_salt.0, password
-        );
         let hash = argon2
             .hash_password([&actual_salt.0, password].concat().as_bytes())
             .unwrap()
