@@ -4,6 +4,7 @@ mod templates;
 use std::sync::Arc;
 
 use axum::{Router, routing::get};
+use tower::ServiceBuilder;
 use welds::connections::any::AnyClient;
 
 use crate::{migrations::run_migrations, templates::index};

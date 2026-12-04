@@ -12,7 +12,17 @@ pub(crate) async fn run_migrations(client: AnyClient) -> Result<()>
 where
     AnyClient: TransactStart,
 {
-    up(&client, &[create_cards, create_deck, create_official_cards]).await?;
+    up(
+        &client,
+        &[
+            create_cards,
+            create_deck,
+            create_official_cards,
+            create_users,
+            create_sessions,
+        ],
+    )
+    .await?;
 
     Ok(())
 }
@@ -54,4 +64,25 @@ fn create_official_cards(_: &TableState) -> Result<MigrationStep> {
         .column(|c| c("card_type", Type::String));
 
     Ok(MigrationStep::new("create_official_cards", m))
+}
+
+fn create_users(_: &TableState) -> Result<MigrationStep> {
+    let m = create_table("users")
+        .id(|c| c("id", Type::Int))
+        .column(|c| c("email", Type::String).create_unique_index())
+        .column(|c| c("password", Type::String))
+        .column(|c| c("salt", Type::String));
+
+    Ok(MigrationStep::new("create_users", m))
+}
+
+fn create_sessions(_: &TableState) -> Result<MigrationStep> {
+    let m = create_table("sessions")
+        .id(|c| c("id", Type::Int))
+        .column(|c| c("session_id", Type::StringSized(64)))
+        .column(|c| c("expiry", Type::Datetime))
+        .column(|c| c("user_id", Type::Int).create_foreign_key("users", "id", OnDelete::Cascade))
+        .column(|c| c("ip", Type::String));
+
+    Ok(MigrationStep::new("create_sessions", m))
 }

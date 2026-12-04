@@ -4,4 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+argon2 = "0.6.0"
+chrono = "0.4.45"
+rand = "0.10.4"
+sqlx.workspace = true
 welds.workspace = true

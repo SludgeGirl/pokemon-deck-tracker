@@ -1,8 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["database-structs","pokemon-importer", "pokemon-website"]
+members = ["database-structs", "pokemon-importer", "pokemon-website"]
 
 [workspace.dependencies]
-sqlx = { version = "0.9.1", features = ["runtime-tokio"] }
+sqlx = { version = "0.9.1", features = ["chrono", "runtime-tokio"] }
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 welds = { version = "0.5.4", features = ["migrations", "sqlite"] }
