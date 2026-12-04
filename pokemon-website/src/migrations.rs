@@ -70,8 +70,7 @@ fn create_users(_: &TableState) -> Result<MigrationStep> {
     let m = create_table("users")
         .id(|c| c("id", Type::Int))
         .column(|c| c("email", Type::String).create_unique_index())
-        .column(|c| c("password", Type::String))
-        .column(|c| c("salt", Type::String));
+        .column(|c| c("password", Type::String));
 
     Ok(MigrationStep::new("create_users", m))
 }

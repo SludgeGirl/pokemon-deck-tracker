@@ -27,19 +27,6 @@ pub struct User {
     pub id: i32,
     pub email: String,
     pub password: PasswordHash,
-    pub salt: Salt,
-}
-
-#[derive(Default, Debug, Clone, PartialEq, Eq, sqlx::Type)]
-#[sqlx(transparent)]
-pub struct Salt(String);
-
-impl FromStr for Salt {
-    type Err = String;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(Salt(s.to_string()))
-    }
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Eq, sqlx::Type)]
@@ -47,35 +34,28 @@ impl FromStr for Salt {
 pub struct PasswordHash(String);
 
 impl User {
-    pub fn check_password(
-        hash: PasswordHash,
-        password: &str,
-        salt: Salt,
-    ) -> password_hash::Result<()> {
+    pub fn check_password(hash: PasswordHash, password: &str) -> password_hash::Result<()> {
         let argon2 = Argon2::new(
             argon2::Algorithm::Argon2id,
             argon2::Version::V0x13,
             Params::default(),
         );
 
-        argon2.verify_password([&salt.0, password].concat().as_bytes(), hash.0.as_str())
+        argon2.verify_password(password.as_bytes(), hash.0.as_str())
     }
 
-    pub fn create_password(password: &str) -> (PasswordHash, Salt) {
+    pub fn create_password(password: &str) -> PasswordHash {
         let argon2 = Argon2::new(
             argon2::Algorithm::Argon2id,
             argon2::Version::V0x13,
             Params::default(),
         );
-        let actual_salt: Salt;
-        let mut rng: StdRng = rand::make_rng();
-        let salt_string: String = (0..16).map(|_| rng.sample(Alphanumeric) as char).collect();
-        actual_salt = Salt(salt_string);
+        Argon2::default();
         let hash = argon2
-            .hash_password([&actual_salt.0, password].concat().as_bytes())
+            .hash_password(password.as_bytes())
             .unwrap()
             .to_string();
-        (PasswordHash(hash), actual_salt)
+        PasswordHash(hash)
     }
 }
 

@@ -60,9 +60,7 @@ pub(crate) async fn login(
     let user = user_query.run(&state.database).await;
     if let Ok(user) = user {
         if let Some(user) = user.first() {
-            if User::check_password(user.password.clone(), &form.password, user.salt.clone())
-                .is_ok()
-            {
+            if User::check_password(user.password.clone(), &form.password).is_ok() {
                 let mut session = Session::create(user.id, "".to_string());
                 let _ = session.save(&state.database).await;
                 let cookie = Cookie::build(("id", session.session_id.clone()))
@@ -90,9 +88,8 @@ pub(crate) async fn register(
 ) -> StatusCode {
     let mut user = User::new();
     user.email = form.email;
-    let (hash, salt) = User::create_password(&form.password);
+    let hash = User::create_password(&form.password);
     user.password = hash;
-    user.salt = salt;
     let _ = user.save(&state.database).await;
     StatusCode::ACCEPTED
 }
